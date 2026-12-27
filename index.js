@@ -102,7 +102,9 @@ function openBrowser(url) {
   try {
     const child =
       process.platform === 'win32'
-        ? spawn('cmd', ['/c', 'start', '""', url], { detached: true, stdio: 'ignore', windowsHide: true })
+        // Windows: cmd /c start 会把 URL 中的 & 当命令分隔符，截断 OAuth PKCE 参数；
+        // 通过 url.dll 的 FileProtocolHandler 把完整 URL 交给默认浏览器。
+        ? spawn('rundll32.exe', ['url.dll,FileProtocolHandler', url], { detached: true, stdio: 'ignore', windowsHide: true })
         : process.platform === 'darwin'
           ? spawn('open', [url], { detached: true, stdio: 'ignore' })
           : spawn('xdg-open', [url], { detached: true, stdio: 'ignore' })
